@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex items-center justify-between border border-gray-100 dark:border-gray-700">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Properties</p>
+            <h2 class="text-2xl font-bold dark:text-white">{{ property_count }}</h2>
+        </div>
+        <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+            <i data-lucide="building" class="text-blue-500"></i>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex items-center justify-between border border-gray-100 dark:border-gray-700">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Active Tenants</p>
+            <h2 class="text-2xl font-bold dark:text-white">{{ tenant_count }}</h2>
+        </div>
+        <div class="p-3 bg-green-50 dark:bg-green-900/20 rounded-xl">
+            <i data-lucide="users" class="text-green-500"></i>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex items-center justify-between border border-gray-100 dark:border-gray-700">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400 text-sm">Monthly Revenue</p>
+            <h2 class="text-2xl font-bold dark:text-white">KES {{ total_revenue }}</h2>
+        </div>
+        <div class="p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-xl">
+            <i data-lucide="dollar-sign" class="text-yellow-500"></i>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <div class="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="font-bold dark:text-white">Revenue Overview</h3>
+            <select class="text-xs border rounded-lg p-1 dark:bg-gray-700 dark:text-gray-300">
+                <option>Last 6 Months</option>
+                <option>Yearly</option>
+            </select>
+        </div>
+        <canvas id="revenueChart" height="250"></canvas>
+    </div>
+
+    <div class="lg:col-span-1 bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="font-bold dark:text-white mb-6">Unit Occupancy</h3>
+        <div class="relative">
+            <canvas id="occupancyChart"></canvas>
+        </div>
+        <div class="mt-6 space-y-2">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Occupied</span>
+                <span class="font-semibold dark:text-white">{{ occupied_units }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Vacant</span>
+                <span class="font-semibold dark:text-white">{{ vacant_units }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+    
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="font-bold dark:text-white mb-4">Recent Payments</h3>
+        <div class="space-y-4">
+            {% for payment in recent_payments %}
+            <div class="flex items-center justify-between border-b dark:border-gray-700 pb-3 last:border-0">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                        <i data-lucide="arrow-down-left" class="w-4 h-4 text-green-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold dark:text-white">{{ payment.tenant.user.get_full_name }}</p>
+                        <p class="text-xs text-gray-500">{{ payment.date_paid|timesince }} ago</p>
+                    </div>
+                </div>
+                <p class="text-sm font-bold text-green-600">+ KES {{ payment.amount }}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500">No recent payments.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700">
+        <h3 class="font-bold dark:text-white mb-4">New Move-ins</h3>
+        <div class="space-y-4">
+            {% for tenant in recent_tenants %}
+            <div class="flex items-center justify-between border-b dark:border-gray-700 pb-3 last:border-0">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold dark:text-white">{{ tenant.user.get_full_name }}</p>
+                        <p class="text-xs text-gray-500">Unit: {{ tenant.unit.unit_number }}</p>
+                    </div>
+                </div>
+                <a href="{% url 'view_tenant' tenant.id %}" class="text-xs text-blue-500 hover:underline font-medium">View Profile</a>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500">No new tenants recorded.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Revenue Line Chart
+    const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctxRevenue, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Revenue',
+                data: [12000, 15000, 14000, 18000, 16000, 21000], // Pass Django data here later
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { display: false } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Occupancy Doughnut Chart
+    const ctxOccupancy = document.getElementById('occupancyChart').getContext('2d');
+    new Chart(ctxOccupancy, {
+        type: 'doughnut',
+        data: {
+            labels: ['Occupied', 'Vacant'],
+            datasets: [{
+                data: [{{ occupied_units }}, {{ vacant_units }}],
+                backgroundColor: ['#2563eb', '#e2e8f0'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            cutout: '80%',
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}

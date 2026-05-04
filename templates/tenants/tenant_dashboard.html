@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto space-y-6">
+    
+    <div class="relative overflow-hidden bg-gradient-to-br from-blue-700 to-indigo-900 p-8 rounded-3xl shadow-2xl text-white">
+        <div class="relative z-60">
+            <h1 class="text-3xl font-black">Welcome Home, {{ tenant.user.first_name }}!</h1>
+            <p class="text-blue-100 mt-2 font-medium">Unit {{ tenant.unit.unit_number }} — {{ tenant.unit.property.title }}</p>
+            
+            <div class="flex gap-3 mt-6">
+                <button class="bg-white text-blue-700 px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg hover:scale-105 transition-transform">
+                    Pay Rent Now
+                </button>
+                <button class="bg-white/10 backdrop-blur-md border border-white/20 px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-white/20 transition-all">
+                    View Lease
+                </button>
+            </div>
+        </div>
+        <div class="absolute -top-24 -right-24 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border dark:border-gray-700">
+            <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1">Current Balance</p>
+            <h3 class="text-3xl font-black dark:text-white">KES 0.00</h3>
+            <div class="flex items-center gap-2 mt-2 text-green-500 font-bold text-xs">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>All caught up!</span>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border dark:border-gray-700">
+            <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1">Active Requests</p>
+            <h3 class="text-3xl font-black dark:text-white">{{ tenant.maintenance_requests.count }}</h3>
+            <a href="{% url 'submit_maintenance' %}" class="inline-block mt-2 text-blue-600 font-bold text-xs hover:underline">
+                + Report an issue
+            </a>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border dark:border-gray-700">
+            <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1">Next Due Date</p>
+            <h3 class="text-3xl font-black dark:text-white">May 05</h3>
+            <p class="text-xs text-gray-400 mt-2 font-medium">Standard Monthly Cycle</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border dark:border-gray-700 overflow-hidden">
+            <div class="p-6 border-b dark:border-gray-700 flex justify-between items-center bg-gray-50/50 dark:bg-gray-800/50">
+                <h3 class="font-bold dark:text-white">Recent Payments</h3>
+                <i data-lucide="arrow-right-circle" class="w-5 h-5 text-gray-300"></i>
+            </div>
+            <div class="divide-y dark:divide-gray-700">
+                {% for p in recent_payments %}
+                <div class="p-4 flex justify-between items-center hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-green-100 dark:bg-green-900/30 text-green-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold dark:text-white">Rent - {{ p.created_at|date:"F" }}</p>
+                            <p class="text-[10px] text-gray-400">{{ p.created_at|date:"d M, Y" }}</p>
+                        </div>
+                    </div>
+                    <p class="font-bold dark:text-white">KES {{ p.amount }}</p>
+                </div>
+                {% empty %}
+                <div class="p-10 text-center">
+                    <p class="text-gray-500 text-sm italic">No payment history yet.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-sm border dark:border-gray-700 overflow-hidden">
+            <div class="p-6 border-b dark:border-gray-700 flex justify-between items-center bg-gray-50/50 dark:bg-gray-800/50">
+                <h3 class="font-bold dark:text-white">Repair Requests</h3>
+                <a href="{% url 'submit_maintenance' %}" class="text-xs text-blue-600 font-bold uppercase hover:underline">New Request</a>
+            </div>
+            <div class="divide-y dark:divide-gray-700">
+                {% for req in tenant.maintenance_requests.all|dictsortreversed:"created_at"|slice:":3" %}
+                <div class="p-4 flex justify-between items-center hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 text-blue-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="wrench" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold dark:text-white">{{ req.title }}</p>
+                            <p class="text-[10px] text-gray-400">Ref: #MR-{{ req.id }}</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter
+                        {% if req.status == 'pending' %} bg-orange-100 text-orange-600
+                        {% elif req.status == 'in_progress' %} bg-blue-100 text-blue-600
+                        {% else %} bg-green-100 text-green-600 {% endif %}">
+                        {{ req.get_status_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <div class="p-10 text-center">
+                    <p class="text-gray-500 text-sm italic">No maintenance requests found.</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% if tenant.maintenance_requests.count > 3 %}
+            <div class="p-3 text-center bg-gray-50 dark:bg-gray-800/80">
+                <button class="text-[10px] font-bold text-gray-400 uppercase tracking-widest hover:text-blue-600 transition-colors">View All Requests</button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

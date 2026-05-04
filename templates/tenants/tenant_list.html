@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- STATS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex justify-between">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400">Tenants</p>
+            <h2 id="tenantCount" class="text-2xl font-bold dark:text-white">{{ tenants|length }}</h2>
+        </div>
+        <i data-lucide="users"></i>
+    </div>
+
+</div>
+
+<!-- TABLE -->
+<div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm overflow-x-auto">
+
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="font-semibold dark:text-white">Tenants</h2>
+
+        <button onclick="toggleTenantModal()" class="bg-blue-600 text-white px-4 py-2 rounded-xl">
+            Add Tenant
+        </button>
+    </div>
+
+    <table class="w-full text-sm min-w-[700px]">
+
+        <thead>
+            <tr class="border-b dark:border-gray-700 text-gray-500">
+                <th class="p-3 text-left">Name</th>
+                <th class="p-3 text-left">Email</th>
+                <th class="p-3 text-center">Unit</th>
+                <th class="p-3 text-center">Move-in Date</th>
+                <th class="p-3 text-center">ID Number</th>
+                <th class="p-3 text-center">Phone Number</th>
+                <th class="p-3 text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="propertyTable">
+            {% for tenant in tenants %}
+            <tr class="border-b dark:border-gray-700">
+                <td class="p-3 dark:text-white">{{ tenant.user.first_name }} {{ tenant.user.last_name }}</td>
+                <td class="p-3 dark:text-white">{{ tenant.user.email }}</td>
+                <td class="p-3 text-center dark:text-white">{{ tenant.unit }}</td>
+                <td class="p-3 text-center dark:text-white">{{ tenant.move_in_date }}</td>
+                <td class="p-3 text-center dark:text-white">{{ tenant.id_number }}</td>
+                <td class="p-3 text-center dark:text-white">{{ tenant.user.phone_number }}</td>
+
+                <td class="p-3 text-center flex justify-center gap-3">
+                    <a href="{% url 'view_tenant' tenant.id %}" class="text-blue-500 hover:underline">View</a>
+
+                    <button
+                        onclick="openEditTenantModal('{{ tenant.id }}', '{{ tenant.user.first_name|escapejs }}', '{{ tenant.user.last_name|escapejs }}', '{{ tenant.user.email|escapejs }}')"
+                        class="text-amber-500 hover:underline">
+                        Edit
+                    </button>
+
+                    <a href="{% url 'delete_tenant' tenant.id %}" class="text-red-500 hover:underline"
+                        onclick="return confirm('Delete this tenant?')">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+
+</div>
+
+<!-- MODAL -->
+<div id="tenantModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-40">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl w-11/12 max-w-lg">
+        
+        <h2 id="modalTitle" class="text-lg font-bold mb-4 dark:text-white">Add Tenant</h2>
+
+        <form id="tenantForm" method="POST" action="{% url 'add_tenant' %}">
+            {% csrf_token %}
+            <div class="space-y-3">
+                <input id="prop_title" name="first_name" type="text" placeholder="First Name" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+
+                <input id="prop_location" name="last_name" type="text" placeholder="Last Name" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                
+                <input id="prop_description" name="phone_number" type="text" placeholder="Phone Number"
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                <input name="email" type="email" placeholder="Email" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                <input name="id_number" type="text" placeholder="ID Number" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                <input name="move_in_date" type="date" placeholder="Move-in Date" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                <select name="unit" class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                    <option value="">Select Unit</option>
+                    {% for unit in vacant_units %}
+                    <option value="{{ unit.id }}">{{ unit.property.title }} - Unit {{ unit.unit_number }}</option>
+                    {% empty %}
+                    <option value="" disabled>No vacant units available</option>
+                    {% endfor %}
+                </select>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="toggleTenantModal()" class="flex-1 bg-gray-300 py-2 rounded-xl">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl">
+                        Save Tenant
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleTenantModal() {
+    const modal = document.getElementById('tenantModal');
+    const form = document.getElementById('tenantForm');
+    
+    if (modal.classList.contains('hidden')) {
+        // Reset to "Add" state
+        document.getElementById('modalTitle').innerText = "Add Tenant";
+        form.action = "{% url 'add_tenant' %}";
+        form.reset();
+    }
+    
+    modal.classList.toggle('hidden');
+    modal.classList.toggle('flex');
+}
+
+function openEditTenantModal(id, firstName, lastName, email, phoneNumber, idNumber, moveInDate, unitId) {
+    const modal = document.getElementById('tenantModal');
+    const form = document.getElementById('tenantForm');
+    
+    document.getElementById('modalTitle').innerText = "Edit Tenant";
+    form.action = `/tenants/${id}/edit/`; 
+
+    // Match these IDs with the 'id' attributes on your input tags
+    document.getElementsByName('first_name')[0].value = firstName;
+    document.getElementsByName('last_name')[0].value = lastName;
+    document.getElementsByName('email')[0].value = email;
+    document.getElementsByName('phone_number')[0].value = phoneNumber;
+    document.getElementsByName('id_number')[0].value = idNumber;
+    document.getElementsByName('move_in_date')[0].value = moveInDate;
+    document.getElementsByName('unit')[0].value = unitId;
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+</script>
+
+{% endblock %}

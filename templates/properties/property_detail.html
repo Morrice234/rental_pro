@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<!-- PROPERTY HEADER -->
+<div class="mb-6">
+    <h1 class="text-2xl font-bold dark:text-white">{{ property.title }}</h1>
+    <p class="text-gray-500 dark:text-gray-400">{{ property.address }}</p>
+</div>
+
+<!-- STATS -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm">
+        <p class="text-gray-500">Total Units</p>
+        <h2 id="unitCount" class="text-2xl font-bold dark:text-white">
+            {{ total_units }}
+        </h2>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm">
+        <p class="text-gray-500">Available</p>
+        <h2 class="text-2xl font-bold text-green-500">
+            {{ available_units }}
+        </h2>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm">
+        <p class="text-gray-500">Occupied</p>
+        <h2 class="text-2xl font-bold text-red-500">
+            {{ occupied_units }}
+        </h2>
+    </div>
+
+</div>
+
+<!-- UNITS TABLE -->
+<div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm">
+
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="font-semibold dark:text-white">Units</h2>
+
+        <button onclick="toggleUnitModal()" class="bg-blue-600 text-white px-4 py-2 rounded-xl">
+            Add Unit
+        </button>
+    </div>
+
+    <table class="w-full text-sm">
+
+        <thead>
+            <tr class="border-b dark:border-gray-700 text-gray-500">
+                <th class="p-3 text-left">Unit No</th>
+                <th class="p-3 text-left">Type</th>
+                <th class="p-3 text-left">Rent</th>
+                <th class="p-3 text-center">Status</th>
+                <th class="p-3 text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="unitTable">
+
+            {% for unit in property.units.all %}
+            <tr class="border-b dark:border-gray-700">
+
+                <td class="p-3 dark:text-white">{{ unit.unit_number }}</td>
+                <td class="p-3 dark:text-white">{{ unit.unit_type }}</td>
+                <td class="p-3 dark:text-white">KES {{ unit.rent_amount }}</td>
+
+                <td class="p-3 text-center">
+                    {% if unit.is_vacant %}
+                    <span class="text-green-500">Available</span>
+                    {% else %}
+                    <span class="text-red-500">Occupied</span>
+                    {% endif %}
+                </td>
+
+                <td class="p-3 text-center flex justify-center gap-3">
+                    <button
+                        onclick="openEditModal('{{ unit.id }}', '{{ unit.unit_number }}', '{{ unit.unit_type }}', '{{ unit.rent }}', '{{ unit.is_vacant|yesno:'true,false' }}')"
+                        class="text-blue-500 hover:text-blue-700">
+                        Edit
+                    </button>
+
+                    <a href="{% url 'delete_unit' property.id unit.id %}" class="text-red-500 hover:text-red-700"
+                        onclick="return confirm('Delete this unit?')">
+                        Delete
+                    </a>
+                </td>
+
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center p-4 text-gray-500">
+                    No units added yet.
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<!-- ADD UNIT MODAL -->
+<div id="unitModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-40">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl w-11/12 max-w-md">
+
+        <h2 id="modalTitle" class="text-lg font-bold mb-4 dark:text-white">Add Unit</h2>
+
+        <form id="unitForm" method="POST" action="{% url 'add_unit' property.id %}">
+            {% csrf_token %}
+            <div class="space-y-3">
+                <input id="modal_unit_number" name="unit_number" type="text" placeholder="Unit Number" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                <input id="modal_rent_amount" name="rent_amount" type="number" placeholder="Rent Amount" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+
+                <select id="modal_unit_type" name="unit_type"
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                    <option value="bedsitter">Bedsitter</option>
+                    <option value="single_room">Single Room</option>
+                    <option value="1br">1 Bedroom</option>
+                    <option value="2br">2 Bedroom</option>
+                    <option value="3br">3 Bedroom</option>
+                </select>
+
+                <select id="modal_availability" name="is_vacant"
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                    <option value="true">Available</option>
+                    <option value="false">Occupied</option>
+                </select>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="toggleUnitModal()" class="flex-1 bg-gray-300 py-2 rounded-xl">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl">
+                        Save Unit
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    // Toggle Unit Modal
+    function toggleUnitModal() {
+        const modal = document.getElementById('unitModal');
+        const form = document.getElementById('unitForm');
+        // Reset to "Add" state when opening normally
+        if (modal.classList.contains('hidden')) {
+            document.getElementById('modalTitle').innerText = "Add Unit";
+            form.action = "{% url 'add_unit' property.id %}";
+            form.reset();
+        }
+        modal.classList.toggle('hidden');
+        modal.classList.toggle('flex');
+    }
+
+    function openEditModal(id, number, type, rent, vacant) {
+        const modal = document.getElementById('unitModal');
+        const form = document.getElementById('unitForm');
+        document.getElementById('modalTitle').innerText = "Edit Unit " + number;
+        // Now Django CAN see this variable because it's in the .html file
+        const propertyId = "{{ property.id }}";
+        // Update the action URL
+        form.action = `/properties/${propertyId}/units/${id}/edit/`;
+        document.getElementById('modal_unit_number').value = number;
+        document.getElementById('modal_unit_type').value = type;
+        document.getElementById('modal_availability').value = vacant;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+</script>
+{% endblock %}

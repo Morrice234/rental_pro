@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- STATS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex justify-between">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400">Properties</p>
+            <h2 id="propertyCount" class="text-2xl font-bold dark:text-white">{{ properties|length }}</h2>
+        </div>
+        <i data-lucide="building"></i>
+    </div>
+
+</div>
+
+<!-- TABLE -->
+<div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm overflow-x-auto">
+
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="font-semibold dark:text-white">Properties</h2>
+
+        <button onclick="togglePropertyModal()" class="bg-blue-600 text-white px-4 py-2 rounded-xl">
+            Add Property
+        </button>
+    </div>
+
+    <table class="w-full text-sm min-w-[700px]">
+
+        <thead>
+            <tr class="border-b dark:border-gray-700 text-gray-500">
+                <th class="p-3 text-left">Name</th>
+                <th class="p-3 text-left">Location</th>
+                <th class="p-3 text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody id="propertyTable">
+            {% for property in properties %}
+            <tr class="border-b dark:border-gray-700">
+                <td class="p-3 dark:text-white">{{ property.title }}</td>
+                <td class="p-3 dark:text-white">{{ property.location }}</td>
+
+                <td class="p-3 text-center flex justify-center gap-3">
+                    <a href="{% url 'view_property' property.id %}" class="text-blue-500 hover:underline">View</a>
+
+                    <button
+                        onclick="openEditPropertyModal('{{ property.id }}', '{{ property.title|escapejs }}', '{{ property.location|escapejs }}', '{{ property.description|escapejs }}')"
+                        class="text-amber-500 hover:underline">
+                        Edit
+                    </button>
+
+                    <a href="{% url 'delete_property' property.id %}" class="text-red-500 hover:underline"
+                        onclick="return confirm('Delete this property?')">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+    </table>
+
+</div>
+
+<!-- MODAL -->
+<div id="propertyModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-40">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl w-11/12 max-w-lg">
+        
+        <h2 id="modalTitle" class="text-lg font-bold mb-4 dark:text-white">Add Property</h2>
+
+        <form id="propertyForm" method="POST" action="{% url 'add_property' %}">
+            {% csrf_token %}
+            <div class="space-y-3">
+                <input id="prop_title" name="title" type="text" placeholder="Property Name" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+
+                <input id="prop_location" name="location" type="text" placeholder="Location" required
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+                
+                <input id="prop_description" name="description" type="text" placeholder="Description"
+                    class="w-full border px-3 py-2 rounded-xl dark:bg-gray-700 dark:text-white">
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="togglePropertyModal()" class="flex-1 bg-gray-300 py-2 rounded-xl">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 bg-blue-600 text-white py-2 rounded-xl">
+                        Save Property
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePropertyModal() {
+    const modal = document.getElementById('propertyModal');
+    const form = document.getElementById('propertyForm');
+    
+    if (modal.classList.contains('hidden')) {
+        // Reset to "Add" state
+        document.getElementById('modalTitle').innerText = "Add Property";
+        form.action = "{% url 'add_property' %}";
+        form.reset();
+    }
+    
+    modal.classList.toggle('hidden');
+    modal.classList.toggle('flex');
+}
+
+function openEditPropertyModal(id, title, location, description) {
+    const modal = document.getElementById('propertyModal');
+    const form = document.getElementById('propertyForm');
+    
+    // Change Title and Action
+    document.getElementById('modalTitle').innerText = "Edit Property";
+    form.action = `/properties/${id}/edit/`; // Ensure this matches your urls.py
+
+    // Fill the fields
+    document.getElementById('prop_title').value = title;
+    document.getElementById('prop_location').value = location;
+    document.getElementById('prop_description').value = description;
+
+    // Show Modal
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+</script>
+
+{% endblock %}

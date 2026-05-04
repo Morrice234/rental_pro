@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'tenant_list' %}" class="p-2 bg-white dark:bg-gray-800 rounded-xl shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <i data-lucide="arrow-left" class="w-5 h-5 text-gray-600 dark:text-gray-400"></i>
+            </a>
+            <div>
+                <h1 class="text-2xl font-bold dark:text-white leading-tight">Tenant Profile</h1>
+                <p class="text-xs text-gray-500">ID: #{{ tenant.id_number|default:tenant.id }}</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button class="flex items-center gap-2 bg-white dark:bg-gray-800 border dark:border-gray-700 px-4 py-2 rounded-xl text-sm font-medium dark:text-white hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
+                <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Profile
+            </button>
+            <button class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-all shadow-lg shadow-blue-500/20">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> Message
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="space-y-6">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm text-center border dark:border-gray-700">
+                <div class="relative w-24 h-24 mx-auto mb-4">
+                    <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-3xl flex items-center justify-center text-3xl font-bold shadow-inner">
+                        {{ tenant.user.first_name|first }}{{ tenant.user.last_name|first }}
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 border-4 border-white dark:border-gray-800 rounded-full"></div>
+                </div>
+                <h2 class="text-xl font-bold dark:text-white">{{ tenant.user.get_full_name }}</h2>
+                <p class="text-gray-500 text-sm mb-4">Joined {{ tenant.move_in_date|date:"F Y" }}</p>
+                <div class="flex flex-wrap justify-center gap-2">
+                    <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                        Active Tenant
+                    </span>
+                    {% if tenant.is_overdue %}
+                    <span class="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                        Rent Overdue
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border dark:border-gray-700">
+                <h3 class="font-bold mb-4 dark:text-white text-sm flex items-center gap-2">
+                    <i data-lucide="contact-2" class="w-4 h-4 text-blue-500"></i> Contact Details
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex flex-col">
+                        <span class="text-[10px] text-gray-400 uppercase font-bold mb-1">Email Address</span>
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="mail" class="w-4 h-4 text-gray-400"></i>
+                            <span class="text-sm dark:text-gray-300 font-medium">{{ tenant.user.email }}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[10px] text-gray-400 uppercase font-bold mb-1">Phone Number</span>
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="phone" class="w-4 h-4 text-gray-400"></i>
+                            <span class="text-sm dark:text-gray-300 font-medium">{{ tenant.user.phone_number|default:"+254 --- ---" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-sm border-l-4 border-blue-600 border dark:border-gray-700">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-[10px] text-blue-600 dark:text-blue-400 uppercase tracking-widest font-black">Current Residency</p>
+                        <h2 class="text-2xl font-bold dark:text-white mt-1">
+                            Unit {{ tenant.unit.unit_number }} <span class="text-gray-400 font-light mx-2">|</span> {{ tenant.unit.get_unit_type_display }}
+                        </h2>
+                        <div class="flex items-center gap-2 mt-2 text-gray-600 dark:text-gray-400">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            <span class="text-sm font-medium">{{ tenant.unit.property.title }}</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-2xl">
+                        <i data-lucide="home" class="w-8 h-8 text-blue-600"></i>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <div class="flex justify-between text-[10px] font-bold uppercase mb-2">
+                        <span class="text-gray-400">Lease Progress</span>
+                        <span class="text-blue-600">65% Completed</span>
+                    </div>
+                    <div class="w-full bg-gray-100 dark:bg-gray-700 h-2 rounded-full overflow-hidden">
+                        <div class="bg-blue-600 h-full rounded-full" style="width: 65%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border dark:border-gray-700">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg">
+                            <i data-lucide="calendar" class="w-4 h-4 text-orange-600"></i>
+                        </div>
+                        <span class="text-xs text-gray-500 font-medium">Move-in Date</span>
+                    </div>
+                    <p class="text-lg font-bold dark:text-white">{{ tenant.move_in_date|date:"d M, Y" }}</p>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm border dark:border-gray-700">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
+                            <i data-lucide="banknote" class="w-4 h-4 text-green-600"></i>
+                        </div>
+                        <span class="text-xs text-gray-500 font-medium">Monthly Rent</span>
+                    </div>
+                    <p class="text-lg font-bold dark:text-white">KES {{ tenant.unit.rent_amount|default:"0.00" }}</p>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border dark:border-gray-700 overflow-hidden">
+                <div class="p-5 border-b dark:border-gray-700 flex justify-between items-center bg-gray-50/50 dark:bg-gray-800/50">
+                    <h3 class="font-bold dark:text-white flex items-center gap-2">
+                        <i data-lucide="receipt" class="w-4 h-4 text-gray-400"></i> Payment History
+                    </h3>
+                    <button class="text-xs text-blue-600 font-bold hover:underline uppercase tracking-wider">Download History</button>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[10px] uppercase text-gray-400 font-black border-b dark:border-gray-700">
+                                <th class="px-6 py-4">Reference</th>
+                                <th class="px-6 py-4">Period</th>
+                                <th class="px-6 py-4">Amount</th>
+                                <th class="px-6 py-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y dark:divide-gray-700">
+                            {% for payment in tenant.payments.all|slice:":5" %}
+                            <tr class="text-sm hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
+                                <td class="px-6 py-4 font-medium dark:text-gray-200">#{{ payment.id }}</td>
+                                <td class="px-6 py-4 text-gray-500 dark:text-gray-400">{{ payment.created_at|date:"M Y" }}</td>
+                                <td class="px-6 py-4 font-bold dark:text-white text-xs">KES {{ payment.amount }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 bg-green-100 text-green-700 rounded-md text-[10px] font-bold">PAID</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="px-6 py-12 text-center">
+                                    <div class="flex flex-col items-center">
+                                        <i data-lucide="database" class="w-10 h-10 text-gray-200 dark:text-gray-700 mb-2"></i>
+                                        <p class="text-gray-500 text-xs">No payment records found.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

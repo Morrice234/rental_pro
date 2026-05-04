@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold dark:text-white">Payments & Invoices</h1>
+    {% if user.role == 'admin' %}
+    <button onclick="togglePaymentModal()" class="bg-green-600 text-white px-4 py-2 rounded-xl">
+        Record Manual Payment
+    </button>
+    {% endif %}
+</div>
+
+<div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm overflow-hidden">
+    <table class="w-full text-sm text-left">
+        <thead class="bg-gray-50 dark:bg-gray-700 text-gray-500">
+            <tr>
+                <th class="p-4">Tenant</th>
+                <th class="p-4">Amount</th>
+                <th class="p-4">Method</th>
+                <th class="p-4">Date</th>
+                <th class="p-4 text-center">Status</th>
+                {% if user.role == 'admin' %}<th class="p-4 text-center">Action</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr class="border-b dark:border-gray-700">
+                <td class="p-4 dark:text-white font-medium">{{ payment.tenant.user.get_full_name }}</td>
+                <td class="p-4 dark:text-gray-300">KES {{ payment.amount }}</td>
+                <td class="p-4 dark:text-gray-300 uppercase text-xs">{{ payment.get_payment_method_display }}</td>
+                <td class="p-4 dark:text-gray-400">{{ payment.date_paid|date:"M d, Y" }}</td>
+                <td class="p-4 text-center">
+                    <span class="px-3 py-1 rounded-full text-xs 
+                        {% if payment.status == 'completed' %}bg-green-100 text-green-600
+                        {% elif payment.status == 'pending' %}bg-yellow-100 text-yellow-600
+                        {% else %}bg-red-100 text-red-600{% endif %}">
+                        {{ payment.status|capfirst }}
+                    </span>
+                </td>
+                {% if user.role == 'admin' %}
+                <td class="p-4 text-center">
+                    <button class="text-blue-500 hover:underline">Edit</button>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="paymentModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl w-full max-w-md">
+        <h2 class="text-xl font-bold mb-4 dark:text-white">Record Payment</h2>
+        <form method="POST" action="{% url 'admin_add_payment' %}" class="space-y-4">
+            {% csrf_token %}
+            <select name="tenant" class="w-full border p-2 rounded-lg dark:bg-gray-700 dark:text-white" required>
+                <option value="">Select Tenant</option>
+                {% for t in tenants %}
+                    <option value="{{ t.id }}">{{ t.user.get_full_name }} ({{ t.unit.unit_number }})</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="amount" placeholder="Amount" class="w-full border p-2 rounded-lg dark:bg-gray-700 dark:text-white" required>
+            <select name="method" class="w-full border p-2 rounded-lg dark:bg-gray-700 dark:text-white">
+                <option value="cash">Cash</option>
+                <option value="bank">Bank Transfer</option>
+                <option value="mpesa">M-Pesa</option>
+            </select>
+            <input type="text" name="transaction_id" placeholder="Transaction ID (Optional)" class="w-full border p-2 rounded-lg dark:bg-gray-700 dark:text-white">
+            
+            <div class="flex gap-3">
+                <button type="button" onclick="togglePaymentModal()" class="flex-1 bg-gray-200 py-2 rounded-lg">Cancel</button>
+                <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg">Confirm Payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function togglePaymentModal() {
+    const modal = document.getElementById('paymentModal');
+    modal.classList.toggle('hidden');
+    modal.classList.toggle('flex');
+}
+</script>
+
+{% endblock %}

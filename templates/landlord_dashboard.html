@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- CONTENT -->
+<!-- STATS -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400">Properties</p>
+            <h2 class="text-2xl font-bold dark:text-white">24</h2>
+        </div>
+        <i data-lucide="building" class="text-blue-500"></i>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400">Tenants</p>
+            <h2 class="text-2xl font-bold dark:text-white">86</h2>
+        </div>
+        <i data-lucide="users" class="text-green-500"></i>
+    </div>
+
+    <div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm flex items-center justify-between">
+        <div>
+            <p class="text-gray-500 dark:text-gray-400">Revenue</p>
+            <h2 class="text-2xl font-bold dark:text-white">$12,400</h2>
+        </div>
+        <i data-lucide="dollar-sign" class="text-yellow-500"></i>
+    </div>
+
+</div>
+
+<!-- TABLE SECTION -->
+<div class="bg-white dark:bg-gray-800 p-5 rounded-2xl shadow-sm overflow-x-auto">
+
+    <!-- HEADER -->
+    <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-3 mb-4">
+        <h2 class="font-semibold dark:text-white">Recent Properties</h2>
+
+        <button onclick="toggleModal()" class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700">
+            Add Property
+        </button>
+    </div>
+
+    <!-- TABLE -->
+    <table class="w-full text-sm min-w-[600px]">
+
+        <thead>
+            <tr class="border-b border-gray-200 dark:border-gray-700 text-gray-500 dark:text-gray-400">
+                <th class="p-3 text-left">Name</th>
+                <th class="p-3 text-left">Location</th>
+                <th class="p-3 text-center">Units</th>
+                <th class="p-3 text-center">Status</th>
+                <th class="p-3 text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <td class="p-3 dark:text-white">Sunset Apartments</td>
+                <td class="p-3 dark:text-white">Nairobi</td>
+                <td class="p-3 text-center dark:text-white">12</td>
+                <td class="p-3 text-center text-green-500">Active</td>
+                <td class="p-3 text-center flex justify-center gap-2">
+
+                    <button class="text-blue-500 hover:underline text-sm">Edit</button>
+                    <button class="text-red-500 hover:underline text-sm">Delete</button>
+
+                </td>
+            </tr>
+
+            <tr class="border-b border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+                <td class="p-3 dark:text-white">Green Villas</td>
+                <td class="p-3 dark:text-white">Westlands</td>
+                <td class="p-3 text-center dark:text-white">8</td>
+                <td class="p-3 text-center text-yellow-500">Vacant</td>
+                <td class="p-3 text-center flex justify-center gap-2">
+
+                    <button class="text-blue-500 hover:underline text-sm">Edit</button>
+                    <button class="text-red-500 hover:underline text-sm">Delete</button>
+
+                </td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+{% endblock %}
